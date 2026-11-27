@@ -1,33 +1,39 @@
 #include <iostream>
-#include <windows.h>
+#include <vector>
 using namespace std;
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
+    SetConsoleCP(65001);
+    SetConsoleOutputCP(65001);
     int n;
-    cout << "Введите N: ";
+    cout << "Введите число: ";
     cin >> n;
 
     int original = n;
-    int count = 0;
-    int total = 0;
-    int product = 1;
-    int reversedNum = 0;
+    vector<int> factors;
 
-    while (n > 0)
+    for (int divisor = 2; divisor * divisor <= n; ++divisor)
     {
-        int digit = n % 10;
-        ++count;
-        total += digit;
-        product *= digit;
-        reversedNum = reversedNum * 10 + digit;
-        n /= 10;
+        while (n%divisor==0)
+        {
+            factors.push_back(divisor);
+            n /= divisor;
+        }
     }
-    cout << "Количество цифр: " << count << endl;
-    cout << "Сумма цифр: " << total << endl;
-    cout << "Произведение цифр: " << product << endl;
-    cout << "Перевернутое число: " << reversedNum << endl;
+
+    if (n>1)
+    {
+        factors.push_back(n);
+    }
+
+    cout << original << " = ";
+    for (size_t i = 0; i < factors.size(); ++i)
+    {
+        if (i>0) cout << " x ";
+        cout << factors[i];
+    }
+    cout << endl;
 
     return 0;
 }
