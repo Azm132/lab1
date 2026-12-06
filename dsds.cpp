@@ -21,6 +21,4 @@ int main()
     cout << fixed << setprecision(2);
     cout << "Площадь: " << area << "\n";
     cout << "Периметр: " << perimeter << "\n";
-
-    return 0;
 }
