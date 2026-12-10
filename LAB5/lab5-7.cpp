@@ -1,6 +1,9 @@
 #include <iostream>
+#include <windows.h>
 
 int main() {
+    SetConsoleCP(65001);
+    SetConsoleOutputCP(65001);
     int n = 5;
 
     // Прямоугольник

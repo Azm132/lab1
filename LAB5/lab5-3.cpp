@@ -4,7 +4,8 @@ using namespace std;
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
     int n;
     cout << "Введите N: ";
     cin >> n;
