@@ -1,0 +1,8 @@
+https://www.google.com/search?q=python
+http://example.com/page
+https://docs.python.org/3/library/re.html
+https://www.google.com/maps
+http://example.com/about
+https://github.com/Azm132/lab1
+https://GitHub.com/OpenAI
+not-a-url
