@@ -7,107 +7,145 @@
 // Запуск:
 //   ./lab8_srs
 
-#include <iostream>
-#include <string>
-#include <unordered_map>
-#include <vector>
+#include <iostream>        // std::cout, std::cin — ввод и вывод
+#include <string>          // std::string — строки
+#include <unordered_map>   // std::unordered_map — кэш для Фибоначчи
+#include <vector>          // std::vector — динамический массив
 
-#include "fibonacci.h"
-#include "geometry.h"
-#include "power.h"
-#include "sorting.h"
+#include "fibonacci.h"  // модуль чисел Фибоначчи
+#include "geometry.h"   // модуль площадей фигур
+#include "power.h"      // модуль возведения в степень
+#include "sorting.h"    // модуль сортировки слов
 
 #ifdef _WIN32
-#include <windows.h>
+#include <windows.h>  // для настройки кодировки консоли Windows
 #endif
 
+// Функция setupRussianConsole — включает UTF-8 в консоли Windows,
+// чтобы русский текст выводился верно. Ничего не возвращает.
 void setupRussianConsole() {
 #ifdef _WIN32
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);        // кодировка ввода — UTF-8
+    SetConsoleOutputCP(65001);  // кодировка вывода — UTF-8
 #endif
 }
 
+// Функция printMenu — печатает текст меню и приглашение к выбору пункта.
+// Ничего не возвращает.
 void printMenu() {
+    // Печатаем заголовок меню.
     std::cout << "\n=== Меню (СРС к л/р № 8) ===\n";
+    // Печатаем пункт 1 — площадь круга.
     std::cout << "1 - площадь круга (модуль geometry)\n";
+    // Печатаем пункт 2 — площадь прямоугольника.
     std::cout << "2 - площадь прямоугольника (модуль geometry)\n";
+    // Печатаем пункт 3 — площадь треугольника.
     std::cout << "3 - площадь треугольника (модуль geometry)\n";
+    // Печатаем пункт 4 — возведение в степень.
     std::cout << "4 - возведение в степень: рекурсия, итерация, std::pow\n";
+    // Печатаем пункт 5 — число Фибоначчи.
     std::cout << "5 - число Фибоначчи с мемоизацией\n";
+    // Печатаем пункт 6 — сортировка слов.
     std::cout << "6 - сортировка слов по длине и алфавиту\n";
+    // Печатаем пункт 0 — выход.
     std::cout << "0 - выход\n";
+    // Приглашение ввести номер пункта.
     std::cout << "Выберите пункт: ";
 }
 
+// Функция main — точка входа: показывает меню в цикле и выполняет
+// выбранный пользователем пункт. Возвращает 0 после выхода.
 int main() {
-    setupRussianConsole();
+    setupRussianConsole();  // включаем русский вывод в консоли
 
-    int choice = -1;
+    int choice = -1;  // выбранный пункт меню
+    // Пока пользователь вводит число — работаем в цикле меню.
     while (std::cin >> choice) {
-        try {
+        try {  // ловим исключения модулей geometry и power
+            // Пункт 1: площадь круга.
             if (choice == 1) {
-                double radius = 0.0;
+                double radius = 0.0;  // радиус круга
                 std::cout << "Введите радиус: ";
-                std::cin >> radius;
-                double area = geometry::circleArea(radius);  // может бросить исключение
+                std::cin >> radius;  // читаем радиус с клавиатуры
+                // Вызываем функцию модуля geometry (может бросить исключение).
+                double area = geometry::circleArea(radius);
+                // Печатаем результат.
                 std::cout << "Площадь круга: " << area << "\n";
+            // Пункт 2: площадь прямоугольника.
             } else if (choice == 2) {
-                double width = 0.0, height = 0.0;
+                double width = 0.0, height = 0.0;  // стороны прямоугольника
                 std::cout << "Введите стороны прямоугольника: ";
-                std::cin >> width >> height;
+                std::cin >> width >> height;  // читаем обе стороны
+                // Вычисляем площадь прямоугольника.
                 double area = geometry::rectangleArea(width, height);
+                // Печатаем результат.
                 std::cout << "Площадь прямоугольника: " << area << "\n";
+            // Пункт 3: площадь треугольника.
             } else if (choice == 3) {
-                double a = 0.0, b = 0.0, c = 0.0;
+                double a = 0.0, b = 0.0, c = 0.0;  // стороны треугольника
                 std::cout << "Введите три стороны треугольника: ";
-                std::cin >> a >> b >> c;
+                std::cin >> a >> b >> c;  // читаем три стороны
+                // Вычисляем площадь треугольника по формуле Герона.
                 double area = geometry::triangleArea(a, b, c);
+                // Печатаем результат.
                 std::cout << "Площадь треугольника: " << area << "\n";
+            // Пункт 4: сравнение способов возведения в степень.
             } else if (choice == 4) {
-                double base = 0.0;
-                int exp = 0;
+                double base = 0.0;  // основание степени
+                int exp = 0;        // показатель степени
                 std::cout << "Введите основание и степень: ";
-                std::cin >> base >> exp;
+                std::cin >> base >> exp;  // читаем оба числа
+                // Запускаем сравнение рекурсии, цикла и std::pow.
                 powers::comparePower(base, exp);
+            // Пункт 5: число Фибоначчи с мемоизацией и без неё.
             } else if (choice == 5) {
-                int n = 0;
+                int n = 0;  // индекс числа Фибоначчи
                 std::cout << "Введите n: ";
-                std::cin >> n;
-                std::unordered_map<int, long long> cache;
+                std::cin >> n;  // читаем индекс
+                std::unordered_map<int, long long> cache;  // кэш вычисленных значений
+                // Печатаем F(n) с мемоизацией и размер кэша.
                 std::cout << "F(" << n << ") с мемоизацией = "
                           << fib::fibonacci(n, cache)
                           << " (в кэше " << cache.size() << " значений)\n";
-                long long calls = 0;
+                long long calls = 0;  // счётчик рекурсивных вызовов
+                // Печатаем F(n) без кэша и число вызовов.
                 std::cout << "F(" << n << ") без кэша = "
                           << fib::fibonacciSlow(n, calls)
                           << " (вызовов рекурсии: " << calls << ")\n";
+            // Пункт 6: сортировка слов по длине и алфавиту.
             } else if (choice == 6) {
-                int count = 0;
+                int count = 0;  // сколько слов ввести
                 std::cout << "Сколько слов? ";
-                std::cin >> count;
-                std::vector<std::string> words(count);
+                std::cin >> count;  // читаем количество слов
+                std::vector<std::string> words(count);  // вектор нужного размера
                 std::cout << "Введите слова через пробел: ";
+                // Читаем каждое слово с клавиатуры.
                 for (std::string& word : words) {
                     std::cin >> word;
                 }
+                // Сортируем слова по длине, затем по алфавиту.
                 sorting::sortByLengthThenAlphabet(words);
                 std::cout << "После сортировки: ";
+                // Печатаем отсортированные слова через пробел.
                 for (const std::string& word : words) {
                     std::cout << word << " ";
                 }
                 std::cout << "\n";
+            // Пункт 0: выход из программы.
             } else if (choice == 0) {
-                break;
+                break;  // прерываем цикл меню
             } else {
+                // Неизвестный номер пункта.
                 std::cout << "Неизвестный пункт меню\n";
             }
         } catch (const std::exception& error) {
             // Задание 6: перехватываем исключения модуля geometry и power.
             std::cout << "Ошибка: " << error.what() << "\n";
         }
+        // После каждого действия снова показываем меню.
         printMenu();
     }
+    // Прощальное сообщение после выхода из цикла.
     std::cout << "Работа завершена.\n";
-    return 0;
+    return 0;  // успешное завершение программы
 }

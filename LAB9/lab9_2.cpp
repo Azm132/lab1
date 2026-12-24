@@ -5,24 +5,28 @@
 // std::set сразу решает обе задачи: хранит только уникальные элементы
 // и поддерживает их отсортированными по возрастанию.
 
-#include <iostream>
-#include <set>
-#include <string>
-#include <vector>
+#include <iostream>  // std::cout — вывод в консоль
+#include <set>       // std::set — множество уникальных элементов
+#include <string>    // std::string — строки
+#include <vector>    // std::vector — исходный список IP
 
 #ifdef _WIN32
-#include <windows.h>
+#include <windows.h>  // для настройки кодировки консоли Windows
 #endif
 
+// Функция setupRussianConsole — включает UTF-8 в консоли Windows,
+// чтобы русский текст выводился верно. Ничего не возвращает.
 void setupRussianConsole() {
 #ifdef _WIN32
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);        // кодировка ввода — UTF-8
+    SetConsoleOutputCP(65001);  // кодировка вывода — UTF-8
 #endif
 }
 
+// Функция main — точка входа: выводит исходный список IP, удаляет
+// дубликаты с помощью std::set и печатает уникальные адреса. Возвращает 0.
 int main() {
-    setupRussianConsole();
+    setupRussianConsole();  // включаем русский вывод
 
     // Список IP-адресов из условных логов (есть повторы).
     std::vector<std::string> ips = {
@@ -38,10 +42,12 @@ int main() {
         "172.16.0.3",
     };
 
+    // Печатаем исходный список с дубликатами.
     std::cout << "Исходный список IP (с дубликатами):\n";
     for (const std::string& ip : ips) {
         std::cout << "  " << ip << "\n";
     }
+    // Печатаем общее количество записей.
     std::cout << "Всего записей: " << ips.size() << "\n";
 
     // std::set автоматически:
@@ -50,13 +56,15 @@ int main() {
     // Конструктор с двумя итераторами копирует элементы из вектора.
     std::set<std::string> uniqueIps(ips.begin(), ips.end());
 
+    // Печатаем уникальные адреса (уже отсортированные).
     std::cout << "\nУникальные IP-адреса (отсортированы):\n";
     for (const std::string& ip : uniqueIps) {
         std::cout << "  " << ip << "\n";
     }
+    // Печатаем количество уникальных адресов.
     std::cout << "Уникальных адресов: " << uniqueIps.size() << "\n";
 
     // Примечание: std::set<std::string> сортирует лексикографически,
     // поэтому "10.0.0.1" идёт раньше "8.8.8.8" (как и sorted() в Python).
-    return 0;
+    return 0;  // успешное завершение программы
 }

@@ -5,40 +5,41 @@
 #ifndef LAB8_5_ARRAY_UTILS_H  // защита от повторного включения
 #define LAB8_5_ARRAY_UTILS_H
 
-#include <functional>
-#include <vector>
+#include <functional>  // std::function — тип «функция как параметр»
+#include <vector>      // std::vector — динамический массив
 
 // Свой namespace, чтобы имена не конфликтовали с другими модулями.
 namespace array_utils {
 
 // ---------- ПОИСК ----------
 
-// Линейный поиск: индекс первого вхождения или -1.
+// Функция linearSearch — линейный поиск: возвращает индекс первого
+// вхождения target или -1, если элемента нет.
 int linearSearch(const std::vector<int>& arr, int target);
 
-// Проверка, что массив отсортирован по возрастанию.
+// Функция isSorted — проверяет, что массив отсортирован по возрастанию.
 bool isSorted(const std::vector<int>& arr);
 
-// Бинарный поиск (массив должен быть отсортирован).
+// Функция binarySearch — бинарный поиск (массив должен быть отсортирован).
 // Бросает std::invalid_argument, если массив не отсортирован.
 int binarySearch(const std::vector<int>& arr, int target);
 
 // ---------- СОРТИРОВКА ----------
 
-// Сортировка пузырьком. Возвращает новую копию, исходный вектор не меняется.
-// reverse = true — по убыванию (параметр по умолчанию false).
+// Функция bubbleSort — сортировка пузырьком. Возвращает новую копию,
+// исходный вектор не меняется. reverse = true — по убыванию (по умолчанию false).
 std::vector<int> bubbleSort(const std::vector<int>& arr, bool reverse = false);
 
 // ---------- ФИЛЬТРАЦИЯ ----------
 
-// Общий фильтр: condition — любая функция/лямбда int -> bool.
+// Функция filterArray — общий фильтр: condition — любая функция/лямбда int -> bool.
 std::vector<int> filterArray(const std::vector<int>& arr,
                              const std::function<bool(int)>& condition);
 
-// Только чётные числа.
+// Функция filterEven — оставляет только чётные числа.
 std::vector<int> filterEven(const std::vector<int>& arr);
 
-// Только числа строго больше limit.
+// Функция filterGreaterThan — оставляет только числа строго больше limit.
 std::vector<int> filterGreaterThan(const std::vector<int>& arr, int limit);
 
 }  // namespace array_utils

@@ -8,41 +8,43 @@
 // В каждой функции есть базовый случай (когда рекурсия останавливается)
 // и рекурсивный шаг (вызов функции с меньшей задачей).
 
-#include <iostream>
-#include <string>
-#include <vector>
+#include <iostream>  // std::cout — вывод в консоль
+#include <string>    // std::string — строки
+#include <vector>    // std::vector — динамический массив
 
 #ifdef _WIN32
-#include <windows.h>
+#include <windows.h>  // для настройки кодировки консоли Windows
 #endif
 
+// Функция setupRussianConsole — включает UTF-8 в консоли Windows,
+// чтобы русский текст выводился верно. Ничего не возвращает.
 void setupRussianConsole() {
 #ifdef _WIN32
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);        // кодировка ввода — UTF-8
+    SetConsoleOutputCP(65001);  // кодировка вывода — UTF-8
 #endif
 }
 
-// Возвращает сумму цифр целого числа n рекурсивно.
+// Функция sumDigits — возвращает сумму цифр целого числа n рекурсивно.
 long long sumDigits(long long n) {
     // Работаем с модулем числа, чтобы поддержать отрицательные значения.
     if (n < 0) {
-        n = -n;
+        n = -n;  // делаем число положительным
     }
     // Базовый случай: одна цифра — её сумма и есть само число.
     if (n < 10) {
-        return n;
+        return n;  // возвращаем единственную цифру
     }
     // Рекурсивный шаг: последняя цифра (n % 10) + сумма цифр остатка (n / 10).
     return n % 10 + sumDigits(n / 10);
 }
 
-// Возвращает строку text, записанную в обратном порядке.
+// Функция reverseString — возвращает строку text, записанную в обратном порядке.
 std::string reverseString(const std::string& text) {
     // Базовый случай: пустая строка или строка из одного символа
     // переворачиваются сами в себя.
     if (text.size() <= 1) {
-        return text;
+        return text;  // возвращаем строку без изменений
     }
     // Рекурсивный шаг: переворачиваем строку без первого символа
     // и дописываем первый символ в конец.
@@ -50,97 +52,127 @@ std::string reverseString(const std::string& text) {
     return reverseString(text.substr(1)) + text[0];
 }
 
-// Вспомогательная рекурсивная проверка палиндрома.
+// Функция isPalindromeRecursive — вспомогательная рекурсивная проверка палиндрома.
+// Возвращает true, если строка читается одинаково слева и справа.
 bool isPalindromeRecursive(const std::string& text) {
     // Базовый случай: строка из 0 или 1 символа — всегда палиндром.
     if (text.size() <= 1) {
-        return true;
+        return true;  // проверять нечего, это палиндром
     }
     // Если крайние символы не совпадают — это не палиндром.
     if (text.front() != text.back()) {
-        return false;
+        return false;  // крайние символы разные
     }
     // Рекурсивный шаг: проверяем строку без крайних символов.
     // substr(1, size - 2) отбрасывает первый и последний символы.
     return isPalindromeRecursive(text.substr(1, text.size() - 2));
 }
 
-// Проверяет, является ли строка палиндромом (без учёта регистра и пробелов).
+// Функция isPalindrome — проверяет, является ли строка палиндромом
+// (без учёта регистра и пробелов). Возвращает true или false.
 bool isPalindrome(const std::string& text) {
     std::string cleaned;  // строка без пробелов в нижнем регистре
+    // Перебираем все символы исходной строки.
     for (unsigned char c : text) {
+        // Пробелы в проверке не участвуют.
         if (c == ' ') {
             continue;  // пропускаем пробелы
         }
         // Для латинских букв переводим в нижний регистр вручную.
         // Русские буквы в UTF-8 занимают 2 байта и остаются без изменений.
         if (c >= 'A' && c <= 'Z') {
-            c = static_cast<unsigned char>(c - 'A' + 'a');
+            c = static_cast<unsigned char>(c - 'A' + 'a');  // большая -> маленькая
         }
+        // Добавляем обработанный символ в очищенную строку.
         cleaned.push_back(static_cast<char>(c));
     }
+    // Запускаем рекурсивную проверку очищенной строки.
     return isPalindromeRecursive(cleaned);
 }
 
-// Рекурсивный бинарный поиск в отсортированном массиве.
+// Функция binarySearch — рекурсивный бинарный поиск в отсортированном массиве.
 // Возвращает индекс элемента target или -1, если элемента нет.
 int binarySearch(const std::vector<int>& arr, int target, int low, int high) {
     // Базовый случай: границы поиска пересеклись — элемента в массиве нет.
     if (low > high) {
-        return -1;
+        return -1;  // элемент не найден
     }
 
-    // Середина текущего отрезка.
+    // Середина текущего отрезка (без переполнения int).
     int mid = low + (high - low) / 2;
 
+    // Если в середине находится искомый элемент — нашли.
     if (arr[mid] == target) {
         return mid;  // нашли элемент — возвращаем его индекс
     }
+    // Если средний элемент меньше искомого, ищем в правой половине.
     if (arr[mid] < target) {
         // Искомое число больше середины, значит оно справа от mid.
         return binarySearch(arr, target, mid + 1, high);
     }
+    // Иначе ищем в левой половине.
     // Искомое число меньше середины, значит оно слева от mid.
     return binarySearch(arr, target, low, mid - 1);
 }
 
+// Функция main — точка входа: демонстрирует работу всех рекурсивных функций.
+// Возвращает 0.
 int main() {
-    setupRussianConsole();
+    setupRussianConsole();  // включаем русский вывод
 
+    // ---------- 1) Сумма цифр числа ----------
     std::cout << "1) Сумма цифр числа:\n";
+    // Пробуем разные числа, включая 0 и большое число.
     for (long long number : {0LL, 7LL, 12345LL, 9999LL, 100500LL}) {
+        // Вызываем sumDigits и печатаем результат.
         std::cout << "   sumDigits(" << number << ") = " << sumDigits(number) << "\n";
     }
 
+    // ---------- 2) Переворот строки ----------
     std::cout << "\n2) Переворот строки:\n";
+    // Пробуем несколько строк разной длины.
     for (const char* text : {"Python", "hello", "abcde", "abcba"}) {
+        // Вызываем reverseString и печатаем результат в кавычках.
         std::cout << "   reverseString(\"" << text << "\") = \""
                   << reverseString(text) << "\"\n";
     }
 
+    // ---------- 3) Проверка на палиндром ----------
     std::cout << "\n3) Проверка на палиндром:\n";
+    // Проверяем палиндромы, не-палиндромы и строку с пробелами.
     for (const char* text : {"racecar", "level", "ABBA", "Python", "step on no pets"}) {
+        // Печатаем строку и ответ «да» или «нет».
         std::cout << "   \"" << text << "\" — палиндром? "
                   << (isPalindrome(text) ? "да" : "нет") << "\n";
     }
 
+    // ---------- 4) Бинарный поиск ----------
     std::cout << "\n4) Бинарный поиск:\n";
+    // Отсортированный массив для бинарного поиска.
     std::vector<int> sortedArray = {1, 3, 5, 7, 9, 11, 13, 15};
+    // Печатаем массив в формате [1, 3, 5, ...].
     std::cout << "   Массив: [";
     for (size_t i = 0; i < sortedArray.size(); ++i) {
-        std::cout << sortedArray[i] << (i + 1 < sortedArray.size() ? ", " : "");
+        // Печатаем элемент.
+        std::cout << sortedArray[i]
+                  // Запятую ставим только между элементами.
+                  << (i + 1 < sortedArray.size() ? ", " : "");
     }
     std::cout << "]\n";
 
+    // Ищем несколько чисел: существующие и отсутствующие.
     for (int target : {1, 7, 15, 4, 20}) {
+        // Границы поиска: от 0 до последнего индекса массива.
         int index = binarySearch(sortedArray, target, 0,
                                  static_cast<int>(sortedArray.size()) - 1);
+        // Печатаем искомое число.
         std::cout << "   Поиск " << target << ": ";
+        // Если вернулся не -1 — элемент найден.
         if (index != -1) {
             std::cout << "индекс " << index << "\n";
         } else {
             std::cout << "не найден\n";
         }
     }
-    return 0;
+    return 0;  // успешное завершение программы
 }

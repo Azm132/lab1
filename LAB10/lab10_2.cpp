@@ -10,50 +10,64 @@
 //   ./lab10_2                  (читает lab10_numbers.txt из текущей папки)
 //   ./lab10_2 путь_к_файлу     (читает указанный файл)
 
-#include <fstream>
-#include <iostream>
-#include <sstream>  // std::istringstream
-#include <string>
+#include <fstream>   // std::ifstream — чтение файла
+#include <iostream>  // std::cout, std::cerr — консольный ввод-вывод
+#include <sstream>   // std::istringstream — разбор строки как потока
+#include <string>    // std::string — строковый тип
 
 #ifdef _WIN32
-#include <windows.h>
+#include <windows.h>  // для функций настройки кодировки консоли Windows
 #endif
 
+// Функция setupRussianConsole — переключает консоль Windows на UTF-8,
+// чтобы русские сообщения отображались правильно. Ничего не возвращает.
 void setupRussianConsole() {
 #ifdef _WIN32
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);        // кодировка ввода — UTF-8
+    SetConsoleOutputCP(65001);  // кодировка вывода — UTF-8
 #endif
 }
 
+// Функция main — точка входа: читает файл с числами и считает
+// количество чисел, их сумму, среднее и максимум.
+// Возвращает 0 при успехе и 1, если файл не открылся.
 int main(int argc, char* argv[]) {
-    setupRussianConsole();
+    setupRussianConsole();  // включаем корректный русский вывод
 
+    // Берём путь из аргумента командной строки или файл по умолчанию.
     std::string filePath = (argc > 1) ? argv[1] : "lab10_numbers.txt";
+    // Показываем пользователю, какой файл обрабатывается.
     std::cout << "Файл: " << filePath << "\n\n";
 
+    // Открываем файл для чтения.
     std::ifstream file(filePath);
+    // Проверяем успешность открытия файла.
     if (!file.is_open()) {
+        // Если файл не открылся — выводим ошибку и завершаемся с кодом 1.
         std::cerr << "Ошибка: не удалось открыть файл (не найден или нет прав)!\n";
         return 1;
     }
 
     int count = 0;         // количество корректных чисел
-    double total = 0.0;    // сумма чисел
+    double total = 0.0;    // сумма всех чисел
     double maximum = 0.0;  // максимум (инициализируем первым числом)
-    bool hasNumbers = false;
+    bool hasNumbers = false;  // флаг: встретилось ли хотя бы одно число
 
-    std::string line;
-    int lineNumber = 0;
+    std::string line;   // очередная строка файла
+    int lineNumber = 0; // номер текущей строки
+    // Читаем файл построчно, пока не достигнем конца.
     while (std::getline(file, line)) {
-        ++lineNumber;
+        ++lineNumber;  // номер строки увеличиваем на 1
 
         // Проверяем, что строка не пустая (состоит не только из пробелов).
-        bool onlySpaces = true;
+        bool onlySpaces = true;  // предполагаем, что строка пустая
+        // Перебираем все символы строки.
         for (unsigned char c : line) {
+            // Если символ не пробел, не табуляция и не возврат каретки —
+            // значит, строка содержит что-то полезное.
             if (c != ' ' && c != '\t' && c != '\r') {
-                onlySpaces = false;
-                break;
+                onlySpaces = false;  // строка не пустая
+                break;               // дальше проверять не нужно
             }
         }
         if (onlySpaces) {
@@ -61,9 +75,11 @@ int main(int argc, char* argv[]) {
         }
 
         // Пытаемся разобрать строку как число.
-        std::istringstream parser(line);
-        double value = 0.0;
+        std::istringstream parser(line);  // поток для разбора строки
+        double value = 0.0;               // сюда запишется число
+        // Оператор >> пытается прочитать число; при ошибке вернёт false.
         if (!(parser >> value)) {
+            // Строка не является числом — предупреждаем и пропускаем её.
             std::cout << "Предупреждение: строка " << lineNumber
                       << " (\"" << line << "\") — не число, пропущена\n";
             continue;
@@ -71,32 +87,35 @@ int main(int argc, char* argv[]) {
 
         // Проверяем, что после числа в строке нет лишних символов.
         parser >> std::ws;  // пропускаем пробелы в конце
+        // Если после пробелов поток не в конце — были лишние символы.
         if (!parser.eof()) {
             std::cout << "Предупреждение: строка " << lineNumber
                       << " (\"" << line << "\") — не число, пропущена\n";
-            continue;
+            continue;  // пропускаем такую строку
         }
 
         // Число корректное — обновляем статистику.
         if (!hasNumbers) {
-            maximum = value;  // первое число задаёт начальный максимум
-            hasNumbers = true;
+            maximum = value;   // первое число задаёт начальный максимум
+            hasNumbers = true; // теперь у нас есть хотя бы одно число
         } else if (value > maximum) {
-            maximum = value;
+            maximum = value;   // нашли число больше текущего максимума
         }
-        total += value;
-        ++count;
+        total += value;  // прибавляем число к сумме
+        ++count;         // увеличиваем количество чисел
     }
-    file.close();
+    file.close();  // закрываем файл после чтения
 
+    // Если в файле не оказалось ни одного числа — сообщаем об этом.
     if (!hasNumbers) {
         std::cout << "В файле нет чисел для анализа.\n";
         return 0;
     }
 
+    // Выводим итоговую статистику.
     std::cout << "Количество чисел: " << count << "\n";
     std::cout << "Сумма:            " << total << "\n";
-    std::cout << "Среднее:          " << (total / count) << "\n";
+    std::cout << "Среднее:          " << (total / count) << "\n";  // сумма / количество
     std::cout << "Максимум:         " << maximum << "\n";
-    return 0;
+    return 0;  // успешное завершение
 }

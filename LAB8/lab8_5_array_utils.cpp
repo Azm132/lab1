@@ -6,15 +6,19 @@
 #include <stdexcept>  // std::invalid_argument
 #include <utility>    // std::swap
 
+// Все функции модуля размещаем в пространстве имён array_utils.
 namespace array_utils {
 
 // ---------------------------------------------------------------------------
 // ПОИСК
 // ---------------------------------------------------------------------------
 
+// Функция linearSearch — линейный поиск элемента в массиве.
+// Возвращает индекс первого вхождения target или -1, если элемента нет.
 int linearSearch(const std::vector<int>& arr, int target) {
     // Идём слева направо и сравниваем каждый элемент с искомым.
     for (size_t i = 0; i < arr.size(); ++i) {
+        // Если элемент совпал с искомым — нашли.
         if (arr[i] == target) {
             return static_cast<int>(i);  // нашли — возвращаем индекс
         }
@@ -22,16 +26,20 @@ int linearSearch(const std::vector<int>& arr, int target) {
     return -1;  // не нашли (в том числе если вектор пустой)
 }
 
+// Функция isSorted — проверяет, отсортирован ли вектор по возрастанию.
 bool isSorted(const std::vector<int>& arr) {
     // Если хоть одна пара соседних элементов идёт «не по порядку» — не отсортирован.
     for (size_t i = 1; i < arr.size(); ++i) {
+        // Сравниваем предыдущий элемент с текущим.
         if (arr[i - 1] > arr[i]) {
-            return false;
+            return false;  // порядок нарушен
         }
     }
-    return true;
+    return true;  // все пары по порядку — массив отсортирован
 }
 
+// Функция binarySearch — бинарный поиск в отсортированном массиве.
+// Возвращает индекс target или -1. Бросает исключение, если массив не отсортирован.
 int binarySearch(const std::vector<int>& arr, int target) {
     // Краевой случай: на неотсортированном массиве результат был бы неверным.
     if (!isSorted(arr)) {
@@ -41,11 +49,13 @@ int binarySearch(const std::vector<int>& arr, int target) {
     int low = 0;                                   // левая граница
     int high = static_cast<int>(arr.size()) - 1;   // правая граница (-1 для пустого)
 
+    // Пока границы не пересеклись — продолжаем поиск.
     while (low <= high) {
         // Так записывать середину безопаснее, чем (low + high) / 2:
         // нет риска переполнения int на очень больших массивах.
         int mid = low + (high - low) / 2;
 
+        // Если средний элемент совпал с искомым — нашли.
         if (arr[mid] == target) {
             return mid;        // нашли
         } else if (arr[mid] < target) {
@@ -61,20 +71,24 @@ int binarySearch(const std::vector<int>& arr, int target) {
 // СОРТИРОВКА
 // ---------------------------------------------------------------------------
 
+// Функция bubbleSort — сортировка пузырьком. Возвращает новую копию вектора,
+// исходный вектор не меняется. reverse = true сортирует по убыванию.
 std::vector<int> bubbleSort(const std::vector<int>& arr, bool reverse) {
     std::vector<int> result = arr;  // копия: исходный вектор не трогаем
-    size_t n = result.size();
+    size_t n = result.size();       // количество элементов
 
     // Каждый проход «поднимает» самый большой (или маленький) элемент в конец.
     for (size_t i = 0; i + 1 < n; ++i) {
         bool swapped = false;  // были ли обмены на этом проходе
+        // Внутренний цикл идёт до уже отсортированной части.
         for (size_t j = 0; j + 1 < n - i; ++j) {
             // Условие обмена зависит от направления сортировки.
             bool needSwap = reverse ? (result[j] < result[j + 1])
                                     : (result[j] > result[j + 1]);
+            // Если соседние элементы стоят неправильно — меняем их местами.
             if (needSwap) {
                 std::swap(result[j], result[j + 1]);  // обмен значений
-                swapped = true;
+                swapped = true;                       // запоминаем, что был обмен
             }
         }
         // Обменов не было — массив уже отсортирован, выходим раньше.
@@ -82,29 +96,36 @@ std::vector<int> bubbleSort(const std::vector<int>& arr, bool reverse) {
             break;
         }
     }
-    return result;
+    return result;  // возвращаем отсортированную копию
 }
 
 // ---------------------------------------------------------------------------
 // ФИЛЬТРАЦИЯ
 // ---------------------------------------------------------------------------
 
+// Функция filterArray — оставляет элементы, для которых condition(x) == true.
+// condition — любая функция или лямбда, принимающая int и возвращающая bool.
 std::vector<int> filterArray(const std::vector<int>& arr,
                              const std::function<bool(int)>& condition) {
-    std::vector<int> result;
+    std::vector<int> result;  // сюда собираем подходящие элементы
+    // Перебираем все элементы исходного вектора.
     for (int x : arr) {
+        // Если условие истинно — добавляем элемент в результат.
         if (condition(x)) {  // вызываем переданную функцию-условие
             result.push_back(x);
         }
     }
-    return result;
+    return result;  // возвращаем отфильтрованный вектор
 }
 
+// Функция filterEven — оставляет только чётные числа.
 std::vector<int> filterEven(const std::vector<int>& arr) {
     // Лямбда-выражение: [](параметры) { тело }.
+    // Условие x % 2 == 0 истинно для чётных чисел.
     return filterArray(arr, [](int x) { return x % 2 == 0; });
 }
 
+// Функция filterGreaterThan — оставляет только числа строго больше limit.
 std::vector<int> filterGreaterThan(const std::vector<int>& arr, int limit) {
     // [limit] — «захват» переменной limit внутрь лямбды по значению.
     return filterArray(arr, [limit](int x) { return x > limit; });

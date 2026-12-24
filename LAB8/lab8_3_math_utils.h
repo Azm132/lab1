@@ -12,25 +12,25 @@
 namespace math_utils {
 
 // Константы модуля. constexpr вычисляется на этапе компиляции.
-constexpr double PI = 3.141592653589793;
-constexpr double E = 2.718281828459045;
+constexpr double PI = 3.141592653589793;  // число пи
+constexpr double E = 2.718281828459045;   // основание натурального логарифма
 
-// Возвращает сумму чисел a и b.
+// Функция add — возвращает сумму чисел a и b (только объявление).
 double add(double a, double b);
 
-// Возвращает разность чисел a и b (a минус b).
+// Функция subtract — возвращает разность чисел a и b (a минус b).
 double subtract(double a, double b);
 
-// Возвращает произведение чисел a и b.
+// Функция multiply — возвращает произведение чисел a и b.
 double multiply(double a, double b);
 
-// Делит a на b. Бросает std::invalid_argument при делении на ноль.
+// Функция divide — делит a на b. Бросает std::invalid_argument при делении на ноль.
 double divide(double a, double b);
 
-// Возводит base в степень exponent.
+// Функция power — возводит base в степень exponent.
 double power(double base, double exponent);
 
-// Возвращает квадратный корень числа x.
+// Функция squareRoot — возвращает квадратный корень числа x.
 // Бросает std::invalid_argument, если x < 0.
 double squareRoot(double x);
 

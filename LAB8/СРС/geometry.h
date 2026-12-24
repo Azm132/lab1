@@ -6,21 +6,22 @@
 #ifndef LAB8_SRS_GEOMETRY_H
 #define LAB8_SRS_GEOMETRY_H
 
+// Пространство имён модуля geometry.
 namespace geometry {
 
 // Число пи. Используется как значение параметра по умолчанию.
 constexpr double PI = 3.14159265358979323846;
 
-// Площадь круга радиуса radius.
+// Функция circleArea — площадь круга радиуса radius.
 // pi — параметр по умолчанию: его можно не передавать, тогда берётся PI.
 // Бросает std::invalid_argument, если radius < 0 или pi <= 0.
 double circleArea(double radius, double pi = PI);
 
-// Площадь прямоугольника со сторонами width и height.
+// Функция rectangleArea — площадь прямоугольника со сторонами width и height.
 // Бросает std::invalid_argument, если любая сторона <= 0.
 double rectangleArea(double width, double height);
 
-// Площадь треугольника по трём сторонам (формула Герона).
+// Функция triangleArea — площадь треугольника по трём сторонам (формула Герона).
 // Бросает std::invalid_argument, если стороны <= 0
 // или не образуют треугольник.
 double triangleArea(double a, double b, double c);

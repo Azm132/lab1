@@ -4,16 +4,17 @@
 #ifndef LAB8_SRS_POWER_H
 #define LAB8_SRS_POWER_H
 
+// Пространство имён модуля power.
 namespace powers {
 
-// Рекурсивное возведение base в целую степень exp.
+// Функция recursivePower — рекурсивное возведение base в целую степень exp.
 // Бросает std::invalid_argument при 0 в отрицательной степени.
 double recursivePower(double base, int exp);
 
-// То же самое, но циклом (без рекурсии).
+// Функция iterativePower — то же самое, но циклом (без рекурсии).
 double iterativePower(double base, int exp);
 
-// Сравнивает рекурсивную, итеративную версии и std::pow:
+// Функция comparePower — сравнивает рекурсивную, итеративную версии и std::pow:
 // печатает значения и время работы (repeats повторов каждой функции).
 void comparePower(double base, int exp, int repeats = 1000000);
 

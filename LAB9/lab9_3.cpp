@@ -6,49 +6,58 @@
 // Бесконечный генератор в C++ потребовал бы класса-итератора или корутины —
 // это заметно сложнее, что и обсуждается в лабораторной.
 
-#include <iostream>
-#include <vector>
+#include <iostream>  // std::cout — вывод в консоль
+#include <vector>    // std::vector — динамический массив
 
 #ifdef _WIN32
-#include <windows.h>
+#include <windows.h>  // для настройки кодировки консоли Windows
 #endif
 
+// Функция setupRussianConsole — включает UTF-8 в консоли Windows,
+// чтобы русский текст выводился верно. Ничего не возвращает.
 void setupRussianConsole() {
 #ifdef _WIN32
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);        // кодировка ввода — UTF-8
+    SetConsoleOutputCP(65001);  // кодировка вывода — UTF-8
 #endif
 }
 
-// Возвращает вектор первых count чисел Фибоначчи.
+// Функция fibonacciFirst — возвращает вектор первых count чисел Фибоначчи.
 // Тип long long позволяет хранить числа до F(92).
 std::vector<long long> fibonacciFirst(int count) {
-    std::vector<long long> numbers;
+    std::vector<long long> numbers;  // вектор для результатов
+    // Если запрошено 0 или меньше чисел — возвращаем пустой вектор.
     if (count <= 0) {
         return numbers;  // пустой вектор, если запрошено 0 или меньше
     }
 
     long long a = 0;  // F(1) = 0
     long long b = 1;  // F(2) = 1
+    // Генерируем count чисел.
     for (int i = 0; i < count; ++i) {
         numbers.push_back(a);  // добавляем текущее число в конец вектора
         long long next = a + b;  // следующее число равно сумме двух предыдущих
         a = b;                   // сдвигаем пару
-        b = next;
+        b = next;                // теперь b — новое следующее число
     }
-    return numbers;
+    return numbers;  // возвращаем найденный ряд
 }
 
+// Функция main — точка входа: печатает первые N чисел Фибоначчи.
+// Возвращает 0.
 int main() {
-    setupRussianConsole();
+    setupRussianConsole();  // включаем русский вывод
 
-    const int N = 10;
+    const int N = 10;  // сколько чисел вывести
+    // Получаем первые N чисел Фибоначчи.
     std::vector<long long> fib = fibonacciFirst(N);
 
+    // Печатаем заголовок.
     std::cout << "Первые " << N << " чисел Фибоначчи:\n";
+    // Выводим каждое число с его номером.
     for (int i = 0; i < N; ++i) {
         // i + 1 — человеческий номер числа (с единицы).
         std::cout << "  F(" << (i + 1) << ") = " << fib[i] << "\n";
     }
-    return 0;
+    return 0;  // успешное завершение программы
 }

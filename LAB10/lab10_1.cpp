@@ -10,58 +10,68 @@
 //   ./lab10_1                 (читает lab10_app.log из текущей папки)
 //   ./lab10_1 путь_к_файлу    (читает указанный файл)
 
-#include <fstream>   // std::ifstream
-#include <iostream>
-#include <string>
+#include <fstream>   // std::ifstream — поток для чтения файла
+#include <iostream>  // std::cout, std::cerr — ввод и вывод в консоль
+#include <string>    // std::string — строковый тип
 
 #ifdef _WIN32
-#include <windows.h>
+#include <windows.h>  // нужен для SetConsoleCP/SetConsoleOutputCP в Windows
 #endif
 
+// Функция setupRussianConsole — настраивает консоль Windows на кодировку UTF-8,
+// чтобы русский текст выводился без «кракозябр». Ничего не возвращает.
 void setupRussianConsole() {
 #ifdef _WIN32
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);        // задаём кодировку ввода консоли (65001 = UTF-8)
+    SetConsoleOutputCP(65001);  // задаём кодировку вывода консоли (65001 = UTF-8)
 #endif
 }
 
+// Функция main — точка входа программы: читает файл построчно,
+// находит строки со словом ERROR и печатает их с номерами.
+// Возвращает 0 при успехе и 1 при ошибке открытия файла.
 int main(int argc, char* argv[]) {
-    setupRussianConsole();
+    setupRussianConsole();  // включаем русский вывод в консоли
 
     // Если путь передан аргументом командной строки — используем его,
     // иначе читаем lab10_app.log из текущей рабочей папки.
     std::string filePath = (argc > 1) ? argv[1] : "lab10_app.log";
+    // Печатаем путь к файлу, чтобы пользователь видел, что именно читается.
     std::cout << "Файл: " << filePath << "\n\n";
 
     // Открываем файл для чтения. ifstream по умолчанию открывает в режиме чтения.
     std::ifstream file(filePath);
     // Обязательно проверяем, что файл открылся (существует и доступен).
     if (!file.is_open()) {
+        // Сообщение об ошибке печатаем в поток ошибок std::cerr.
         std::cerr << "Ошибка: не удалось открыть файл (не найден или нет прав)!\n";
-        return 1;
+        return 1;  // ненулевой код возврата означает ошибку
     }
 
-    std::string line;
-    int lineNumber = 0;  // номер текущей строки
-    int found = 0;       // количество найденных строк с ERROR
+    std::string line;      // сюда будет читаться очередная строка файла
+    int lineNumber = 0;    // номер текущей строки (нужен для вывода)
+    int found = 0;         // количество найденных строк с ERROR
 
     // std::getline читает строку до символа '\n' и возвращает false в конце файла.
     while (std::getline(file, line)) {
-        ++lineNumber;
+        ++lineNumber;  // увеличиваем номер строки на единицу
         // find возвращает позицию подстроки или std::string::npos, если её нет.
         if (line.find("ERROR") != std::string::npos) {
+            // Строка содержит ERROR — печатаем её номер и саму строку.
             std::cout << lineNumber << ": " << line << "\n";
-            ++found;
+            ++found;  // учитываем найденную строку в счётчике
         }
     }
     // Файл закроется автоматически при выходе из области видимости,
     // но можно закрыть явно.
     file.close();
 
+    // Если ничего не нашли — выводим отдельное сообщение.
     if (found == 0) {
         std::cout << "Строк со словом ERROR не найдено.\n";
     } else {
+        // Иначе печатаем итоговое количество найденных строк.
         std::cout << "\nНайдено строк с ERROR: " << found << "\n";
     }
-    return 0;
+    return 0;  // программа завершилась успешно
 }
